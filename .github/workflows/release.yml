@@ -19,10 +19,10 @@ jobs:
     env:
       OUTPUT_DIR: ${{ github.workspace }}/builds
     steps:
-    - uses: actions/setup-go@v6
+    - uses: actions/setup-go@v7
       with:
-        go-version: 1.24.x
-    - uses: actions/checkout@v5
+        go-version: 1.26.x
+    - uses: actions/checkout@v7
     - name: Build binaries
       run: |
         PREFIX=${OUTPUT_DIR} make artifacts
@@ -58,7 +58,7 @@ jobs:
 
         ## About \`c2w-net-proxy.wasm\`
 
-        Please refer to [the document about networking for container on browser](https://github.com/ktock/container2wasm/tree/${RELEASE_TAG}/examples/networking/fetch/) for details and usage.
+        Please refer to [the document about networking for container on browser](https://github.com/container2wasm/container2wasm/tree/${RELEASE_TAG}/examples/networking/fetch/) for details and usage.
 
         ---
         
