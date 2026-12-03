@@ -12,12 +12,12 @@ import (
 	"sort"
 
 	inittype "github.com/container2wasm/container2wasm/cmd/init/types"
-	"github.com/containerd/containerd/archive"
-	"github.com/containerd/containerd/archive/compression"
-	ctdcontainers "github.com/containerd/containerd/containers"
-	"github.com/containerd/containerd/images"
-	ctdnamespaces "github.com/containerd/containerd/namespaces"
-	ctdoci "github.com/containerd/containerd/oci"
+	ctdcontainers "github.com/containerd/containerd/v2/core/containers"
+	"github.com/containerd/containerd/v2/core/images"
+	"github.com/containerd/containerd/v2/pkg/archive"
+	"github.com/containerd/containerd/v2/pkg/archive/compression"
+	ctdnamespaces "github.com/containerd/containerd/v2/pkg/namespaces"
+	ctdoci "github.com/containerd/containerd/v2/pkg/oci"
 	"github.com/containerd/platforms"
 	"github.com/moby/sys/user"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
@@ -382,7 +382,9 @@ func generateSpec(config ocispec.Image, rootfs string) (_ *specs.Spec, err error
 }
 
 func generateBootConfig(debug, debugInit bool, imageConfigPath, runtimeConfigPath, imageRootfsPath string, noVmtouch bool, binfmtArch string, externalBundle bool) (*inittype.BootConfig, error) {
-	runcArgs := []string{"run", "-b", runtimeBundlePath, "foo"}
+	// The guest kernels are built without CONFIG_KEYS. runc >= 1.5 warns (on the container's console)
+	// when it fails to create a session keyring, so don't let runc create one.
+	runcArgs := []string{"run", "--no-new-keyring", "-b", runtimeBundlePath, "foo"}
 	if debug {
 		runcArgs = append([]string{"--debug"}, runcArgs...)
 	}
